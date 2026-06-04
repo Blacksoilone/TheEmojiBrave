@@ -4,6 +4,8 @@
     <div class="cheat-sheet">
       <div class="rule-row">🧟 僵尸: 剑/盾 | 🪨 石头: 剑/跳 | 👿 恶魔: 盾/跳</div>
       <div class="rule-row">🦅 飞鸟: 滑/跳 | 👻 幽灵: 法/滑</div>
+      <div class="rule-row">逄顺宁：2023212265</div>
+      <div class="rule-row">王艺皓：2023212268</div>
     </div>
 
     <!-- HUD -->
@@ -113,8 +115,6 @@ const stats = reactive({
 
 const hearts = computed(() => Array.from({ length: 3 }, (_, i) => i < hp.value ? '❤️' : '🖤').join(''))
 
-let lastInputGesture = null
-let inputStreak = 0
 let progressTimer = null
 const gestureInterval = ref(null)
 
@@ -208,20 +208,10 @@ const restartGame = () => {
   startGame()
 }
 
-// ================= 5. 输入处理与防抖 =================
+// ================= 5. 输入处理（无消抖，直接响应） =================
 const handleInput = (gestureId) => {
   if (!isPlaying.value || !obstacle.value || isInvincible.value) return
-  if (gestureId === lastInputGesture) {
-    inputStreak++
-  } else {
-    lastInputGesture = gestureId
-    inputStreak = 1
-  }
-  if (inputStreak >= CONFIG.CONSECUTIVE_THRESHOLD) {
-    executeAction(gestureId)
-    lastInputGesture = null
-    inputStreak = 0
-  }
+  executeAction(gestureId)
 }
 
 // ================= 6. 动作执行与动画 =================
@@ -255,7 +245,6 @@ const setInvincible = (ms, callback) => {
 
 const resetGameState = () => {
   progress.value = 0; feedback.value = ''; isProcessing.value = false; activeAnim.value = ''; sceneAnimClass.value = ''
-  lastInputGesture = null; inputStreak = 0
 }
 
 // ================= 7. 手势轮询（与按钮并存） =================
@@ -269,7 +258,7 @@ onMounted(() => {
     })
     .catch(err => console.error('Failed to load history', err))
 
-  // 手势轮询（实际部署时，由Atlas通过串口写入 /tmp/gesture.txt）
+  // 手势轮询
   gestureInterval.value = setInterval(async () => {
     try {
       const res = await fetch('/cgi-bin/gesture.cgi')
